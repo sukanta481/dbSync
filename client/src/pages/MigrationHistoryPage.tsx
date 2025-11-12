@@ -1,34 +1,82 @@
 import { MigrationHistory } from "@/components/MigrationHistory";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Download, AlertCircle, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function MigrationHistoryPage() {
-  const mockMigrations = [
-    {
-      id: '1',
-      timestamp: '2025-11-07 10:30:45',
-      affectedTables: ['users', 'posts'],
-      status: 'success' as const,
-      sql: `ALTER TABLE users ADD COLUMN avatar_url TEXT;\n\nCREATE TABLE posts (\n  id UUID PRIMARY KEY,\n  title VARCHAR(255) NOT NULL,\n  user_id UUID REFERENCES users(id)\n);`,
-      canRollback: true,
-    },
-    {
-      id: '2',
-      timestamp: '2025-11-06 14:22:10',
-      affectedTables: ['comments'],
-      status: 'success' as const,
-      sql: `CREATE TABLE comments (\n  id UUID PRIMARY KEY,\n  content TEXT NOT NULL,\n  post_id UUID REFERENCES posts(id)\n);`,
-      canRollback: true,
-    },
-    {
-      id: '3',
-      timestamp: '2025-11-05 09:15:33',
-      affectedTables: ['users'],
-      status: 'failed' as const,
-      sql: `ALTER TABLE users ADD COLUMN email_verified BOOLEAN;`,
-      canRollback: false,
-    },
-  ];
+  const [migrations, setMigrations] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadMigrations = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await apiRequest('GET', '/api/migrations');
+      const data = await res.json();
+      
+      // Transform API data to component format
+      const formatted = data.map((m: any) => ({
+        id: m.id,
+        timestamp: new Date(m.executedAt).toLocaleString(),
+        affectedTables: Array.isArray(m.affectedTables) ? m.affectedTables : [],
+        status: m.status,
+        sql: m.sql,
+        error: m.error,
+        canRollback: m.status === 'success',
+      }));
+      
+      setMigrations(formatted);
+    } catch (e: any) {
+      console.error('Failed to load migrations:', e);
+      setError(e.message || 'Failed to load migration history');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadMigrations();
+  }, []);
+
+  const handleRollback = async (id: string) => {
+    try {
+      const res = await apiRequest('POST', `/api/migrations/${id}/rollback`, {});
+      if (res.ok) {
+        await loadMigrations(); // Reload after rollback
+      }
+    } catch (e: any) {
+      console.error('Rollback failed:', e);
+      setError(e.message || 'Rollback failed');
+    }
+  };
+
+  const handleExport = () => {
+    try {
+      // Generate CSV content
+      const csvContent = migrations.map(m => {
+        const tables = Array.isArray(m.affectedTables) ? m.affectedTables.join(', ') : '';
+        const sql = m.sql.replace(/"/g, '""'); // Escape quotes
+        return `"${m.timestamp}","${m.status}","${tables}","${sql}"`;
+      }).join('\n');
+      
+      const header = '"Timestamp","Status","Affected Tables","SQL"\n';
+      const blob = new Blob([header + csvContent], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `migration-history-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e: any) {
+      console.error('Export failed:', e);
+      setError('Failed to export history');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -39,16 +87,34 @@ export default function MigrationHistoryPage() {
             View and manage past database migrations
           </p>
         </div>
-        <Button variant="outline" data-testid="button-export-history">
+        <Button 
+          variant="outline" 
+          onClick={handleExport}
+          disabled={migrations.length === 0}
+          data-testid="button-export-history"
+        >
           <Download className="mr-2 h-4 w-4" />
           Export History
         </Button>
       </div>
 
-      <MigrationHistory
-        migrations={mockMigrations}
-        onRollback={(id) => console.log('Rollback migration:', id)}
-      />
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      ) : (
+        <MigrationHistory
+          migrations={migrations}
+          onRollback={handleRollback}
+        />
+      )}
     </div>
   );
 }

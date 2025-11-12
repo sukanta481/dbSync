@@ -1,0 +1,63 @@
+[
+  {
+    "localConnectionId": "7bdfa263-f226-46b9-82b9-6301d0976992",
+    "liveConnectionId": "8aab24e4-3eaf-4606-862c-4330c03ce26a",
+    "sql": "CREATE TABLE test (\n  sl int(11),\n  name varchar(255),\n  role int(11),\n  class int(11)\n);",
+    "affectedTables": [
+      "test"
+    ],
+    "status": "success",
+    "id": "70a7bcda-5ff1-4b04-892b-21e9a4727cdf",
+    "executedAt": "2025-11-08T04:30:04.865Z"
+  },
+  {
+    "localConnectionId": "7bdfa263-f226-46b9-82b9-6301d0976992",
+    "liveConnectionId": "8aab24e4-3eaf-4606-862c-4330c03ce26a",
+    "sql": "ALTER TABLE docket_details ADD COLUMN current_location varchar(255);\n\nALTER TABLE docket_details ADD COLUMN estimated_delivery datetime;\n\nALTER TABLE docket_details ADD COLUMN actual_delivery datetime;\n\nALTER TABLE docket_details ADD COLUMN tracking_enabled tinyint(1);\n\nALTER TABLE docket_details ADD COLUMN last_status_update datetime;\n\nALTER TABLE docket_details ADD COLUMN out_for_delivery_date datetime;\n\nALTER TABLE docket_details ADD COLUMN delay_date datetime;\n\nALTER TABLE docket_details ADD COLUMN current_delay_reason varchar(255);\n\nALTER TABLE docket_status_history ADD COLUMN status_date datetime;\n\nALTER TABLE docket_status_history ADD COLUMN car_id int(11);\n\nALTER TABLE docket_status_history ADD COLUMN car_number varchar(100);\n\nALTER TABLE docket_status_history ADD COLUMN driver_id int(11);\n\nALTER TABLE docket_status_history ADD COLUMN driver_name varchar(255);\n\nALTER TABLE docket_status_history ADD COLUMN delay_reason varchar(255);\n\nALTER TABLE docket_status_history ADD COLUMN pod_file varchar(255);\n\nALTER TABLE docket_status_history ADD COLUMN pod_uploaded_at datetime;\n\nALTER TABLE docket_status_history ADD COLUMN location varchar(255);\n\nALTER TABLE docket_status_history ADD COLUMN updated_by int(11);\n\nALTER TABLE docket_status_history ADD COLUMN updated_by_name varchar(150);\n\nALTER TABLE tbl_shipping_details ADD COLUMN current_location varchar(255);\n\nALTER TABLE tbl_shipping_details ADD COLUMN estimated_delivery datetime;\n\nALTER TABLE tbl_shipping_details ADD COLUMN actual_delivery datetime;\n\nALTER TABLE tbl_shipping_details ADD COLUMN tracking_enabled tinyint(1);\n\nALTER TABLE tbl_shipping_details ADD COLUMN last_status_update datetime;\n\nCREATE TABLE tbl_delay_reasons (\n  reason_id int(11),\n  reason_text varchar(255),\n  reason_category enum('Traffic','Weather','Vehicle','Customer','Other'),\n  is_active tinyint(1),\n  created_at datetime\n);\n\nCREATE TABLE tbl_status_hierarchy (\n  status_id int(11),\n  status_name varchar(50),\n  status_order int(11),\n  allow_backward tinyint(1),\n  requires_date tinyint(1),\n  requires_pod tinyint(1),\n  requires_car_driver tinyint(1),\n  requires_delay_reason tinyint(1),\n  is_final tinyint(1),\n  created_at datetime\n);\n\nCREATE TABLE tbl_tracking_notifications (\n  notification_id int(11),\n  tracking_id int(11),\n  doc_no varchar(100),\n  notification_type varchar(50),\n  recipient varchar(255),\n  message text,\n  status varchar(50),\n  sent_at datetime,\n  error_message text,\n  created_at datetime\n);\n\nCREATE TABLE tbl_tracking_status_config (\n  config_id int(11),\n  status_name varchar(100),\n  status_label varchar(150),\n  status_icon varchar(50),\n  status_color varchar(20),\n  display_order int(11),\n  is_active tinyint(1),\n  is_terminal tinyint(1),\n  description text,\n  created_at datetime\n);",
+    "affectedTables": [
+      "docket_details",
+      "docket_status_history",
+      "tbl_shipping_details",
+      "tbl_delay_reasons",
+      "tbl_status_hierarchy",
+      "tbl_tracking_notifications",
+      "tbl_tracking_status_config"
+    ],
+    "status": "success",
+    "id": "7ace8fc3-c2fc-4300-8381-e6f9954d97bb",
+    "executedAt": "2025-11-09T11:39:35.306Z"
+  },
+  {
+    "localConnectionId": "4b058cc7-5f5d-401d-a444-3c8bbe5dec38",
+    "liveConnectionId": "8aab24e4-3eaf-4606-862c-4330c03ce26a",
+    "sql": "",
+    "affectedTables": [
+      "docket_details",
+      "docket_status_history",
+      "tbl_delay_reasons",
+      "tbl_status_hierarchy",
+      "tbl_tracking_notifications",
+      "tbl_tracking_status_config"
+    ],
+    "status": "success",
+    "id": "3adfa7a2-67ec-4a39-b5cb-f459691ec238",
+    "executedAt": "2025-11-10T04:53:16.565Z"
+  },
+  {
+    "localConnectionId": "7bdfa263-f226-46b9-82b9-6301d0976992",
+    "liveConnectionId": "8aab24e4-3eaf-4606-862c-4330c03ce26a",
+    "sql": "ALTER TABLE tbl_social ADD COLUMN social_whatsapp varchar(255);\n\nALTER TABLE tbl_social ADD COLUMN social_tiktok varchar(255);\n\nALTER TABLE tbl_social ADD COLUMN social_telegram varchar(255);\n\nALTER TABLE tbl_social ADD COLUMN social_snapchat varchar(255);",
+    "affectedTables": [
+      "docket_details",
+      "docket_status_history",
+      "tbl_delay_reasons",
+      "tbl_social",
+      "tbl_status_hierarchy",
+      "tbl_tracking_notifications",
+      "tbl_tracking_status_config"
+    ],
+    "status": "success",
+    "id": "30b0f892-3988-4c7c-8a99-e4cc9f84d32b",
+    "executedAt": "2025-11-12T04:35:58.213Z"
+  }
+]

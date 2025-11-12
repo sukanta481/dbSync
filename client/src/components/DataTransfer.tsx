@@ -14,9 +14,11 @@ interface TableData {
 interface DataTransferProps {
   tables: TableData[];
   onTransfer?: (selectedTables: string[]) => void;
+  localConnectionId?: string;
+  liveConnectionId?: string;
 }
 
-export function DataTransfer({ tables, onTransfer }: DataTransferProps) {
+export function DataTransfer({ tables, onTransfer, localConnectionId, liveConnectionId }: DataTransferProps) {
   const [selectedTables, setSelectedTables] = useState<Set<string>>(new Set());
   const [isTransferring, setIsTransferring] = useState(false);
   const { toast } = useToast();
@@ -33,7 +35,7 @@ export function DataTransfer({ tables, onTransfer }: DataTransferProps) {
     });
   };
 
-  const handleTransfer = () => {
+  const handleTransfer = async () => {
     if (selectedTables.size === 0) {
       toast({
         title: "No tables selected",
@@ -43,16 +45,49 @@ export function DataTransfer({ tables, onTransfer }: DataTransferProps) {
       return;
     }
 
+    if (!localConnectionId || !liveConnectionId) {
+      toast({
+        title: "Connection error",
+        description: "Please select both local and live connections.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsTransferring(true);
-    setTimeout(() => {
-      setIsTransferring(false);
+    try {
+      const res = await fetch('/api/transfer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          localConnectionId,
+          liveConnectionId,
+          tables: Array.from(selectedTables),
+        }),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw new Error(result.error || 'Transfer failed');
+      }
+
       onTransfer?.(Array.from(selectedTables));
       toast({
         title: "Data transfer complete",
-        description: `Successfully transferred data from ${selectedTables.size} table(s).`,
+        description: result.message || `Successfully transferred data from ${selectedTables.size} table(s).`,
       });
       setSelectedTables(new Set());
-    }, 2500);
+    } catch (error: any) {
+      console.error('Transfer failed:', error);
+      toast({
+        title: "Transfer failed",
+        description: error.message || "Failed to transfer data",
+        variant: "destructive",
+      });
+    } finally {
+      setIsTransferring(false);
+    }
   };
 
   const totalRows = Array.from(selectedTables).reduce((sum, tableName) => {

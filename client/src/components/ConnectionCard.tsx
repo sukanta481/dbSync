@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Database, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Database, CheckCircle2, XCircle, Loader2, AlertCircle, Info } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
 
 interface ConnectionCardProps {
@@ -27,6 +29,7 @@ export interface ConnectionFormData {
 export function ConnectionCard({ title, description, isLocal = false, onSave, defaultValues }: ConnectionCardProps) {
   const [isConnected, setIsConnected] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [formData, setFormData] = useState<ConnectionFormData>({
     name: defaultValues?.name || "",
     type: defaultValues?.type || "postgresql",
@@ -39,21 +42,54 @@ export function ConnectionCard({ title, description, isLocal = false, onSave, de
 
   const handleTest = () => {
     setIsTesting(true);
-    setTimeout(() => {
-      setIsTesting(false);
-      setIsConnected(true);
-      console.log('Connection tested:', formData);
-    }, 1500);
+    setErrorMessage(null);
+    (async () => {
+      try {
+        const res = await apiRequest('POST', '/api/connections/test', formData);
+        const result = await res.json();
+        if (result.ok) {
+          setIsConnected(true);
+          setErrorMessage(null);
+        } else {
+          setIsConnected(false);
+          setErrorMessage(result.error || 'Connection test failed');
+        }
+      } catch (e: any) {
+        console.error('Test connection failed', e);
+        setIsConnected(false);
+        setErrorMessage(e.message || 'Connection test failed');
+      } finally {
+        setIsTesting(false);
+      }
+    })();
   };
 
   const handleSave = () => {
-    onSave?.(formData);
-    console.log('Connection saved:', formData);
+    (async () => {
+      try {
+        const res = await apiRequest('POST', '/api/connections', formData);
+        const saved = await res.json();
+        onSave?.(formData);
+        console.log('Connection saved:', saved);
+        setIsConnected(true);
+        setErrorMessage(null);
+      } catch (e: any) {
+        console.error('Save failed', e);
+        setErrorMessage(e.message || 'Failed to save connection');
+      }
+    })();
   };
 
   const updateField = (field: keyof ConnectionFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     setIsConnected(false);
+    setErrorMessage(null);
+    
+    // Auto-update port when database type changes
+    if (field === 'type') {
+      const defaultPort = value === 'mysql' ? '3306' : '5432';
+      setFormData(prev => ({ ...prev, [field]: value, port: defaultPort }));
+    }
   };
 
   return (
@@ -79,6 +115,26 @@ export function ConnectionCard({ title, description, isLocal = false, onSave, de
         )}
       </CardHeader>
       <CardContent className="space-y-4">
+        {errorMessage && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{errorMessage}</AlertDescription>
+          </Alert>
+        )}
+
+        {formData.type === 'mysql' && !isLocal && (
+          <Alert>
+            <Info className="h-4 w-4" />
+            <AlertDescription className="text-xs">
+              <strong>Hostinger MySQL Tips:</strong><br/>
+              • Default port: <strong>3306</strong><br/>
+              • Username format: <code>u123456789_user</code><br/>
+              • Enable "Remote MySQL" in Hostinger control panel<br/>
+              • Add your IP to the whitelist
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <div className="space-y-4">
           <div>
             <Label htmlFor={`name-${isLocal ? 'local' : 'live'}`} className="text-sm font-medium">Connection Name</Label>

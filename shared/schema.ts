@@ -23,6 +23,7 @@ export const migrations = pgTable("migrations", {
   sql: text("sql").notNull(),
   affectedTables: jsonb("affected_tables").notNull(),
   status: text("status").notNull(),
+  error: text("error"),
   executedAt: timestamp("executed_at").defaultNow(),
 });
 

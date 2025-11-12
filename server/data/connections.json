@@ -1,0 +1,79 @@
+[
+  {
+    "name": "nsfs",
+    "type": "mysql",
+    "host": "",
+    "port": "3306",
+    "database": "nsfs",
+    "username": "root",
+    "password": "",
+    "id": "7bdfa263-f226-46b9-82b9-6301d0976992",
+    "createdAt": "2025-11-07T20:39:48.263Z"
+  },
+  {
+    "name": "nsfs",
+    "type": "mysql",
+    "host": "",
+    "port": "3306",
+    "database": "nsfs",
+    "username": "root",
+    "password": "",
+    "id": "4b058cc7-5f5d-401d-a444-3c8bbe5dec38",
+    "createdAt": "2025-11-07T20:39:50.868Z"
+  },
+  {
+    "name": "dawntoweb",
+    "type": "mysql",
+    "host": "",
+    "port": "3306",
+    "database": "new_dawntoweb",
+    "username": "root",
+    "password": "",
+    "id": "612edeff-0846-4e92-8275-73b548488bc8",
+    "createdAt": "2025-11-07T20:40:31.867Z"
+  },
+  {
+    "name": "dawntoweb",
+    "type": "mysql",
+    "host": "",
+    "port": "3306",
+    "database": "new_dawntoweb",
+    "username": "root",
+    "password": "",
+    "id": "494ec5f9-b9a7-4195-9e87-04afdbd505fd",
+    "createdAt": "2025-11-07T20:40:32.973Z"
+  },
+  {
+    "name": "dawntoweb",
+    "type": "mysql",
+    "host": "",
+    "port": "3306",
+    "database": "new_dawntoweb",
+    "username": "root",
+    "password": "",
+    "id": "2bf4f854-7554-4105-922f-917ddb080ce9",
+    "createdAt": "2025-11-07T20:40:34.492Z"
+  },
+  {
+    "name": "live nsfs",
+    "type": "mysql",
+    "host": "193.203.184.249",
+    "port": "3306",
+    "database": "u286257250_north",
+    "username": "u286257250_north",
+    "password": "North@2024",
+    "id": "8aab24e4-3eaf-4606-862c-4330c03ce26a",
+    "createdAt": "2025-11-07T21:45:46.464Z"
+  },
+  {
+    "name": "nsfs",
+    "type": "mysql",
+    "host": "localhost",
+    "port": "3306",
+    "database": "nsfs",
+    "username": "root",
+    "password": "",
+    "id": "c5352209-b07e-4f79-8ef2-e95b9b9aee90",
+    "createdAt": "2025-11-07T21:46:16.145Z"
+  }
+]
